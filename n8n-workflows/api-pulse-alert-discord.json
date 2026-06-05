@@ -1,0 +1,124 @@
+{
+  "name": "API Pulse - Alertas a Discord",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## API Pulse alert workflow\n\n1. Importa este JSON en n8n.\n2. Abre el nodo **Send Discord Alert**.\n3. Reemplaza la URL por tu Discord Webhook URL.\n4. Activa el workflow.\n\nUsa HTTP Request en lugar del nodo Discord para que solo pegues una URL y puedas mandar embeds.\n\nEl backend ya manda errores a:\n`http://n8n:5678/webhook/api-alert`",
+        "height": 360,
+        "width": 360
+      },
+      "id": "2cb4ad09-611e-4e72-925b-5f5f7ee857bd",
+      "name": "Setup Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "api-alert",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "e0e84264-a40d-44cc-892c-113d7d557e0a",
+      "name": "API Pulse Alert Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        40
+      ],
+      "webhookId": "api-pulse-alert-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $json.body ?? $json;\n\nconst endpointName = input.endpointName ?? 'Unknown endpoint';\nconst url = input.url ?? 'Unknown URL';\nconst status = input.status ?? 'failed';\nconst statusCode = input.statusCode ?? null;\nconst responseTime = input.responseTime ?? null;\nconst errorMessage = input.errorMessage ?? 'No error message provided';\nconst checkedAtRaw = input.checkedAt ?? new Date().toISOString();\nconst checkedAt = new Date(checkedAtRaw);\nconst checkedAtGt = Number.isNaN(checkedAt.getTime())\n  ? checkedAtRaw\n  : checkedAt.toLocaleString('es-GT', {\n      timeZone: 'America/Guatemala',\n      dateStyle: 'medium',\n      timeStyle: 'medium',\n    });\n\nconst numericStatus = Number(statusCode);\nconst isCritical = !numericStatus || numericStatus >= 500 || String(errorMessage).toLowerCase().includes('timeout');\nconst severity = isCritical ? 'CRITICAL' : 'WARNING';\nconst color = isCritical ? 15158332 : 16753920;\nconst emoji = isCritical ? '🚨' : '⚠️';\n\nconst statusCodeLabel = statusCode === null || statusCode === undefined ? 'N/A' : String(statusCode);\nconst responseTimeLabel = responseTime === null || responseTime === undefined ? 'N/A' : `${responseTime} ms`;\n\nconst discordPayload = {\n  username: 'API Pulse',\n  avatar_url: 'https://raw.githubusercontent.com/n8n-io/n8n/master/assets/n8n-logo.png',\n  content: `${emoji} **API Pulse ${severity}** - ${endpointName} is ${status}`,\n  embeds: [\n    {\n      title: `${endpointName} is failing`,\n      description: `API Pulse detected a failed health check and triggered this n8n automation.`,\n      color,\n      fields: [\n        { name: 'Endpoint', value: endpointName, inline: true },\n        { name: 'Status', value: status, inline: true },\n        { name: 'Status code', value: statusCodeLabel, inline: true },\n        { name: 'Response time', value: responseTimeLabel, inline: true },\n        { name: 'Checked at', value: checkedAtGt, inline: true },\n        { name: 'URL', value: url, inline: false },\n        { name: 'Error', value: String(errorMessage).slice(0, 1000), inline: false }\n      ],\n      footer: {\n        text: 'API Pulse via n8n'\n      },\n      timestamp: new Date().toISOString()\n    }\n  ]\n};\n\nreturn [\n  {\n    json: {\n      endpointName,\n      url,\n      status,\n      statusCode,\n      responseTime,\n      errorMessage,\n      checkedAt: checkedAtRaw,\n      severity,\n      discordPayload,\n      response: {\n        ok: true,\n        message: `Alert received for ${endpointName}`,\n        severity\n      }\n    }\n  }\n];"
+      },
+      "id": "6efcbb09-5bb4-45e1-8f1a-d2da6d6590f6",
+      "name": "Build Alert Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -40,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.response }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "9dbcd75a-9780-476b-beb4-3138f7540ad6",
+      "name": "Respond OK to API Pulse",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        280,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://discord.com/api/webhooks/REPLACE_WITH_YOUR_DISCORD_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.discordPayload }}",
+        "options": {}
+      },
+      "id": "be4a7f00-4d9d-41d6-8ce3-b4e56f4d5bb4",
+      "name": "Send Discord Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        160
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "API Pulse Alert Webhook": {
+      "main": [
+        [
+          {
+            "node": "Build Alert Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Alert Message": {
+      "main": [
+        [
+          {
+            "node": "Respond OK to API Pulse",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Discord Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0cc7f4ec-e74e-41fc-a3e0-d28aca5d7cc7",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

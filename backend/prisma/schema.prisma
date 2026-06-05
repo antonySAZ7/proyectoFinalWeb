@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EndpointStatus {
+  RUNNING @map("running")
+  FAILED  @map("failed")
+  PAUSED  @map("paused")
+}
+
+enum HttpMethod {
+  GET
+  POST
+  PUT
+  PATCH
+  DELETE
+  HEAD
+}
+
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  endpoints    Endpoint[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model Endpoint {
+  id               String         @id @default(cuid())
+  name             String
+  url              String
+  method           HttpMethod     @default(GET)
+  status           EndpointStatus @default(RUNNING)
+  intervalSeconds  Int            @default(60)
+  timeoutMs        Int            @default(5000)
+  expectedStatus   Int            @default(200)
+  webhookEnabled   Boolean        @default(true)
+  lastStatusCode   Int?
+  lastResponseTime Int?
+  lastCheckedAt    DateTime?
+  lastError        String?
+  userId           String
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  checkLogs        CheckLog[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model CheckLog {
+  id           String         @id @default(cuid())
+  endpointId   String
+  endpoint     Endpoint       @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  status       EndpointStatus
+  statusCode   Int?
+  responseTime Int?
+  errorMessage String?
+  checkedAt    DateTime       @default(now())
+  createdAt    DateTime       @default(now())
+
+  @@index([endpointId])
+  @@index([checkedAt])
+}
+
