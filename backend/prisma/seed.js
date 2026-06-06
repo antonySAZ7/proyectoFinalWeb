@@ -10,6 +10,9 @@ const demoUser = {
   password: "DemoPassword123!"
 };
 
+const backendHealthUrl =
+  process.env.BACKEND_HEALTH_URL ?? `http://localhost:${process.env.PORT ?? 4000}/health`;
+
 async function upsertEndpoint(userId, endpoint) {
   const existing = await prisma.endpoint.findFirst({
     where: {
@@ -51,7 +54,7 @@ async function main() {
 
   await upsertEndpoint(user.id, {
     name: "Backend Health",
-    url: "http://backend:4000/health",
+    url: backendHealthUrl,
     method: "GET",
     status: "RUNNING",
     expectedStatus: 200,

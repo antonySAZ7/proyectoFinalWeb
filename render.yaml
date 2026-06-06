@@ -18,7 +18,7 @@ services:
     runtime: node
     rootDir: backend
     plan: free
-    buildCommand: npm ci --include=dev && npx prisma generate
+    buildCommand: npm ci && npx prisma generate
     startCommand: npx prisma db push && npm run seed && npm start
     healthCheckPath: /health
     envVars:
