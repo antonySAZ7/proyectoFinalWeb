@@ -13,6 +13,8 @@ Checklist antes de subir el repo a GitHub.
 - [x] `n8n-workflows/api-pulse-alert-discord.json`.
 - [x] `docs/screenshots/`.
 - [x] `docs/demo-guide.md`.
+- [x] `docs/render-deploy.md`.
+- [x] `render.yaml`.
 
 ## Verificacion local
 
@@ -29,6 +31,19 @@ Revisar:
 - [ ] Logs muestran checks.
 - [ ] n8n ejecuta el workflow.
 - [ ] Discord recibe alerta.
+
+## Verificacion en Render
+
+- [ ] Repo subido a GitHub.
+- [ ] Blueprint creado desde `render.yaml`.
+- [ ] Frontend publico abre correctamente.
+- [ ] Backend publico responde en `/health`.
+- [ ] n8n publico abre correctamente.
+- [ ] Variables de entorno revisadas si Render cambio las URLs.
+- [ ] Workflow de n8n importado y publicado.
+- [ ] Discord Webhook URL pegada en el nodo `Send Discord Alert`.
+- [ ] `Stable Failure Demo` dispara alerta en Discord.
+- [ ] README actualizado con la URL publicada real.
 
 ## Antes de hacer commit
 
@@ -55,4 +70,3 @@ docker compose down
 ## Nota de seguridad
 
 El `JWT_SECRET` incluido en `docker-compose.yml` es aceptable para demo local. Para un servidor real debe moverse a variables de entorno privadas.
-

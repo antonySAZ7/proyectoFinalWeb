@@ -1,0 +1,95 @@
+services:
+  - type: web
+    name: api-pulse-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        value: https://api-pulse-backend.onrender.com/api
+
+  - type: web
+    name: api-pulse-backend
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm ci && npx prisma generate
+    preDeployCommand: npx prisma db push && npm run seed
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: DATABASE_URL
+        fromDatabase:
+          name: api-pulse-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        value: https://api-pulse-frontend.onrender.com
+      - key: N8N_WEBHOOK_URL
+        value: https://api-pulse-n8n.onrender.com/webhook/api-alert
+      - key: CHECK_INTERVAL_SECONDS
+        value: 60
+
+  - type: web
+    name: api-pulse-n8n
+    runtime: image
+    image:
+      url: docker.n8n.io/n8nio/n8n:latest
+    plan: free
+    envVars:
+      - key: PORT
+        value: 5678
+      - key: N8N_PORT
+        value: 5678
+      - key: WEBHOOK_URL
+        value: https://api-pulse-n8n.onrender.com
+      - key: N8N_HOST
+        value: api-pulse-n8n.onrender.com
+      - key: N8N_PROTOCOL
+        value: https
+      - key: N8N_DIAGNOSTICS_ENABLED
+        value: "false"
+      - key: N8N_PERSONALIZATION_ENABLED
+        value: "false"
+      - key: N8N_ENCRYPTION_KEY
+        generateValue: true
+      - key: DB_TYPE
+        value: postgresdb
+      - key: DB_TABLE_PREFIX
+        value: n8n_
+      - key: DB_POSTGRESDB_HOST
+        fromDatabase:
+          name: api-pulse-db
+          property: host
+      - key: DB_POSTGRESDB_PORT
+        fromDatabase:
+          name: api-pulse-db
+          property: port
+      - key: DB_POSTGRESDB_DATABASE
+        fromDatabase:
+          name: api-pulse-db
+          property: database
+      - key: DB_POSTGRESDB_USER
+        fromDatabase:
+          name: api-pulse-db
+          property: user
+      - key: DB_POSTGRESDB_PASSWORD
+        fromDatabase:
+          name: api-pulse-db
+          property: password
+
+databases:
+  - name: api-pulse-db
+    databaseName: api_pulse
+    user: api_pulse
+    plan: free

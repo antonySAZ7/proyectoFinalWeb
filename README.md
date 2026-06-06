@@ -5,8 +5,10 @@ API Pulse es un portafolio personal con una app SaaS full stack para monitorear 
 ## Demo
 
 - URL local: `http://localhost:5173`
-- Modo de entrega: repositorio + demo local con Docker Compose.
+- URL publicada: pendiente de reemplazar cuando termine el deploy en Render.
+- Modo de entrega: repositorio + demo local con Docker Compose + deploy publico en Render.
 - Guia de demo: [docs/demo-guide.md](docs/demo-guide.md)
+- Guia de deploy en Render: [docs/render-deploy.md](docs/render-deploy.md)
 - Checklist para subir repo: [docs/repo-checklist.md](docs/repo-checklist.md)
 
 Usuario demo creado por seed:
@@ -126,6 +128,27 @@ Para detener los servicios:
 
 ```bash
 docker compose down
+```
+
+## Publicar en Render
+
+El repo incluye [render.yaml](render.yaml) para crear el stack publico en Render:
+
+- Frontend como Static Site.
+- Backend como Web Service Node.
+- PostgreSQL administrado por Render.
+- n8n como Web Service usando la imagen oficial de Docker.
+
+Pasos detallados:
+
+```txt
+docs/render-deploy.md
+```
+
+Cuando Render entregue la URL publica del frontend, reemplazar en este README:
+
+```txt
+URL publicada: pendiente de reemplazar cuando termine el deploy en Render.
 ```
 
 ## Datos demo
