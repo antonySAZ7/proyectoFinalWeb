@@ -116,6 +116,7 @@ Con eso el repo cumple el requisito de tener URL publicada.
 ## Notas importantes
 
 - Los servicios gratis de Render pueden dormir tras inactividad; la primera carga puede tardar.
-- Para un proyecto real, usa `prisma migrate deploy` con migraciones en vez de `prisma db push`.
+- En el plan gratis de Render, el backend ejecuta `prisma db push` y el seed al iniciar porque `preDeployCommand` no esta disponible para free tier.
+- Para un proyecto real, usa un plan que soporte comandos de deploy o ejecuta migraciones controladas con `prisma migrate deploy`.
 - Si el webhook no dispara, revisa que n8n este publicado y que el backend use `/webhook/api-alert`, no `/webhook-test/api-alert`.
 - Si CORS falla, revisa que `FRONTEND_URL` sea exactamente la URL publica del frontend.
