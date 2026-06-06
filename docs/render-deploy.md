@@ -6,7 +6,7 @@ Render crea una URL publica para cada servicio `onrender.com`. El archivo [rende
 
 - `api-pulse-frontend`: frontend React/Vite como Static Site.
 - `api-pulse-backend`: API Node/Express.
-- `api-pulse-n8n`: n8n usando la imagen oficial de Docker.
+- `api-pulse-n8n`: n8n usando la imagen publica de Docker Hub.
 - `api-pulse-db`: PostgreSQL administrado por Render.
 
 ## 1. Subir el repo a GitHub
