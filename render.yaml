@@ -68,27 +68,31 @@ services:
         value: n8n_
       - key: DB_POSTGRESDB_HOST
         fromDatabase:
-          name: api-pulse-db
+          name: api-pulse-n8n-db
           property: host
       - key: DB_POSTGRESDB_PORT
         fromDatabase:
-          name: api-pulse-db
+          name: api-pulse-n8n-db
           property: port
       - key: DB_POSTGRESDB_DATABASE
         fromDatabase:
-          name: api-pulse-db
+          name: api-pulse-n8n-db
           property: database
       - key: DB_POSTGRESDB_USER
         fromDatabase:
-          name: api-pulse-db
+          name: api-pulse-n8n-db
           property: user
       - key: DB_POSTGRESDB_PASSWORD
         fromDatabase:
-          name: api-pulse-db
+          name: api-pulse-n8n-db
           property: password
 
 databases:
   - name: api-pulse-db
     databaseName: api_pulse
     user: api_pulse
+    plan: free
+  - name: api-pulse-n8n-db
+    databaseName: api_pulse_n8n
+    user: api_pulse_n8n
     plan: free

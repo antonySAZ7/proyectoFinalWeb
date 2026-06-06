@@ -7,7 +7,8 @@ Render crea una URL publica para cada servicio `onrender.com`. El archivo [rende
 - `api-pulse-frontend`: frontend React/Vite como Static Site.
 - `api-pulse-backend`: API Node/Express.
 - `api-pulse-n8n`: n8n usando la imagen publica de Docker Hub.
-- `api-pulse-db`: PostgreSQL administrado por Render.
+- `api-pulse-db`: PostgreSQL administrado por Render para la app.
+- `api-pulse-n8n-db`: PostgreSQL administrado por Render para n8n.
 
 ## 1. Subir el repo a GitHub
 
@@ -32,6 +33,8 @@ git push -u origin main
 6. Hacer deploy del Blueprint.
 
 Render va a crear el frontend, backend, n8n y PostgreSQL.
+
+El backend y n8n usan bases separadas. Esto evita que `prisma db push` intente modificar tablas internas de n8n.
 
 ## 3. Revisar URLs publicas
 
