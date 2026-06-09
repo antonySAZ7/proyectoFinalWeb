@@ -28,7 +28,7 @@ services:
         value: 10000
       - key: DATABASE_URL
         fromDatabase:
-          name: api-pulse-db
+          name: api-pulse-app-db
           property: connectionString
       - key: JWT_SECRET
         generateValue: true
@@ -88,7 +88,7 @@ services:
           property: password
 
 databases:
-  - name: api-pulse-db
+  - name: api-pulse-app-db
     databaseName: api_pulse
     user: api_pulse
     plan: free
