@@ -7,8 +7,7 @@ Render crea una URL publica para cada servicio `onrender.com`. El archivo [rende
 - `api-pulse-frontend`: frontend React/Vite como Static Site.
 - `api-pulse-backend`: API Node/Express.
 - `api-pulse-n8n`: n8n usando la imagen publica de Docker Hub.
-- `api-pulse-app-db`: PostgreSQL administrado por Render para la app.
-- `api-pulse-n8n-db`: PostgreSQL administrado por Render para n8n.
+- `api-pulse-db`: PostgreSQL administrado por Render para la app.
 
 ## 1. Subir el repo a GitHub
 
@@ -34,7 +33,7 @@ git push -u origin main
 
 Render va a crear el frontend, backend, n8n y PostgreSQL.
 
-El backend y n8n usan bases separadas. Esto evita que `prisma db push` intente modificar tablas internas de n8n.
+En el plan gratis de Render solo puede haber una base de datos free activa. Por eso PostgreSQL queda reservado para API Pulse y n8n usa su almacenamiento interno para esta demo publicada.
 
 ## 3. Revisar URLs publicas
 
@@ -119,7 +118,7 @@ Con eso el repo cumple el requisito de tener URL publicada.
 ## Notas importantes
 
 - Los servicios gratis de Render pueden dormir tras inactividad; la primera carga puede tardar.
-- En el plan gratis de Render, el backend ejecuta `prisma db push` y el seed al iniciar porque `preDeployCommand` no esta disponible para free tier.
+- En el plan gratis de Render, el backend ejecuta `prisma db push --accept-data-loss` y el seed al iniciar porque `preDeployCommand` no esta disponible para free tier. Esto limpia tablas residuales de una configuracion previa de n8n en la base demo.
 - Para un proyecto real, usa un plan que soporte comandos de deploy o ejecuta migraciones controladas con `prisma migrate deploy`.
 - Si el webhook no dispara, revisa que n8n este publicado y que el backend use `/webhook/api-alert`, no `/webhook-test/api-alert`.
 - Si CORS falla, revisa que `FRONTEND_URL` sea exactamente la URL publica del frontend.

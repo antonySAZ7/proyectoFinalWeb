@@ -19,7 +19,7 @@ services:
     rootDir: backend
     plan: free
     buildCommand: npm ci && npx prisma generate
-    startCommand: npx prisma db push && npm run seed && npm start
+    startCommand: npx prisma db push --accept-data-loss && npm run seed && npm start
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
@@ -28,7 +28,7 @@ services:
         value: 10000
       - key: DATABASE_URL
         fromDatabase:
-          name: api-pulse-app-db
+          name: api-pulse-db
           property: connectionString
       - key: JWT_SECRET
         generateValue: true
@@ -62,37 +62,8 @@ services:
         value: "false"
       - key: N8N_ENCRYPTION_KEY
         generateValue: true
-      - key: DB_TYPE
-        value: postgresdb
-      - key: DB_TABLE_PREFIX
-        value: n8n_
-      - key: DB_POSTGRESDB_HOST
-        fromDatabase:
-          name: api-pulse-n8n-db
-          property: host
-      - key: DB_POSTGRESDB_PORT
-        fromDatabase:
-          name: api-pulse-n8n-db
-          property: port
-      - key: DB_POSTGRESDB_DATABASE
-        fromDatabase:
-          name: api-pulse-n8n-db
-          property: database
-      - key: DB_POSTGRESDB_USER
-        fromDatabase:
-          name: api-pulse-n8n-db
-          property: user
-      - key: DB_POSTGRESDB_PASSWORD
-        fromDatabase:
-          name: api-pulse-n8n-db
-          property: password
-
 databases:
-  - name: api-pulse-app-db
+  - name: api-pulse-db
     databaseName: api_pulse
     user: api_pulse
-    plan: free
-  - name: api-pulse-n8n-db
-    databaseName: api_pulse_n8n
-    user: api_pulse_n8n
     plan: free
